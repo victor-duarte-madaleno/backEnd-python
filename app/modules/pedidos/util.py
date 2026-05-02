@@ -9,21 +9,11 @@ def buscar_preco_tabela_produto(db: Session, codproduto: int):
     produto_db = db.query(produto_models.Produto).filter(produto_models.Produto.codproduto == codproduto).first()
 
     if not produto_db:
-        return {
-            "status": 404,
-            "message": "Produto não encontrado",
-            "success": False
-        }
+        raise HTTPException(status_code=404, detail=f"Produto {codproduto} não encontrado.")
     
-    preco_db = db.query(produto_models.Preco).filter(produto_models.Preco.codpreco == produto_db.codpreco)
+    preco_db = db.query(produto_models.Preco).filter(produto_models.Preco.codpreco == produto_db.codpreco).first()
 
     if not preco_db:
-        return {
-            "status": 404,
-            "message": "Preço do produto não encontrado",
-            "success": False
-        }
+        raise HTTPException(status_code=404, detail=f"Preço para o produto {codproduto} não encontrado.")
     
-    preco_tabela = preco_db.preco_venda
-
-    return preco_tabela
+    return preco_db.preco_venda

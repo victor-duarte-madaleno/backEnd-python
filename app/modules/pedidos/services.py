@@ -42,22 +42,21 @@ def create_pedido(db: Session, pedido: schemas.PedidoCreate):
         db.flush()
         
         for item in pedido.itens:
-            preco_tabela_item = util.buscar_preco_tabela_produto(db, pedido.itens.codproduto)
-            valor_desconto_unitario = preco_tabela_item - pedido.itens.valor_venda
+            preco_tabela_item = util.buscar_preco_tabela_produto(db, item.codproduto)
+            valor_desconto_unitario = preco_tabela_item - item.valor_venda
 
             new_pedido_item = models.PedidoItens(
                 codpedido = new_pedido_cabecalho.codpedido,
                 data = new_pedido_cabecalho.data,
-                codproduto = pedido.itens.codproduto,
-                quantidade = pedido.itens.quantidade,
+                codproduto = item.codproduto,
+                quantidade = item.quantidade,
                 valor_tabela = preco_tabela_item,
-                valor_venda = pedido.itens.valor_venda,
-                desconto = pedido.itens.perc_desconto,
+                valor_venda = item.valor_venda,
+                desconto = item.perc_desconto,
                 valor_desconto = valor_desconto_unitario
             )
 
             db.add(new_pedido_item)
-            db.flush()
         
         db.commit()
         db.refresh(new_pedido_item)
