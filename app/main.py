@@ -10,7 +10,7 @@ from app.modules.products.router import router as products_router
 from app.modules.cobranca.router import router as cobranca_router
 from app.modules.pedidos.router import router as pedido_router
 from app.modules.parametros.router import router as parametros_router
-#from app.modules.ai_assistent.router import router as ia_router
+from app.modules.ai_assistent.router import router as ia_router
 
 #Importar o motor do banco
 from app.core.database import engine, Base
@@ -45,7 +45,7 @@ app.include_router(products_router, prefix="/api")
 app.include_router(cobranca_router, prefix='/api')
 app.include_router(pedido_router, prefix="/api")
 app.include_router(parametros_router, prefix="/api")
-#app.include_router(ia_router, prefix='/api')
+app.include_router(ia_router, prefix='/api')
 
 @app.get("/")
 def health_check():
