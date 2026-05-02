@@ -20,6 +20,7 @@ class PedidoCabecalho(Base):
 class PedidoItens(Base):
     __tablename__ = 'pwpedidoi'
 
+    codpedido_item = Column(Integer, primary_key=True, index=True)
     codpedido = Column(Integer, ForeignKey("pwpedidoc.codpedido"))
     data = Column(Date, nullable=False)
     codproduto = Column(Integer, ForeignKey("pwproduto.codproduto"))

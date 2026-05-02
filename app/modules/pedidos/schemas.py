@@ -1,6 +1,16 @@
 from pydantic import BaseModel, EmailStr, Field, constr
 from datetime import date 
-from typing import Optional
+from typing import Optional, List
+from decimal import Decimal
+
+
+class PedidoItemCreate(BaseModel):
+    #Campos PWPEDIDOI
+    codproduto: int
+    quantidade: Decimal = Field(0, gt=0)
+    valor_venda: Decimal = Field(0, gt=0)
+    perc_desconto: Decimal = Field(0, gt=0)
+
 
 class PedidoCreate(BaseModel):
     #Campos PWPEDIDOC
@@ -8,10 +18,7 @@ class PedidoCreate(BaseModel):
     codcobranca: int
     codplano: int
     codvendedor: int
+    status: str = constr(min_length=1, max_length=1)
     obs: Optional[str] = Field(None, max_length=255)
 
-    #Campos PWPEDIDOI
-    codproduto: int
-    quantidade: float = Field(..., gt=0)
-    valor_venda: float = Field(..., gt=0)
-    desconto: float = Field(..., gt=0)
+    itens: List[PedidoItemCreate]
