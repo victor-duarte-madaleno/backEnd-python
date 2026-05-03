@@ -10,6 +10,10 @@ router = APIRouter(prefix="/produtos", tags=["Rotas de Produtos e Precificação
 def listar_produtos(page: int = 1, per_page: int = 10, db: Session = Depends(get_db)):
     return services.getProduct_paginate(db=db, page=page, per_page=per_page)
 
+@router.get("/buscar/{codproduto}", summary="Rota para buscar um produto específico.")
+def buscar_produto(codproduto: int, db: Session = Depends(get_db)):
+    return services.get_product_by_id(codproduto, db)
+
 @router.post("/cadastrar", summary="Rota para realizar o cadastro.", description="Rota para cadastrar os dados de um produto junto com a sua precificação inicial")
 def cadastrar_product(produto: schemas.ProdutoCreate, db: Session = Depends(get_db)):
     return services.create_product(db=db, dados=produto)
