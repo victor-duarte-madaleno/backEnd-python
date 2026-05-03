@@ -1,6 +1,10 @@
 import ast
 from langchain_community.utilities import SQLDatabase
 from langchain_community.agent_toolkits import create_sql_agent
+from langchain_chroma import Chroma 
+from langchain_ollama import OllamaEmbeddings 
+#from langchain.agents.agent_toolkits import create_retriever_tool
+#from langchain.tools.retriever import create_retriever_tool
 
 from langchain_ollama import ChatOllama
 from app.core.database import DATABASE_URL
@@ -27,26 +31,25 @@ class IAServices:
             temperature=0
         )
 
+        embeddings = OllamaEmbeddings(model="nomic-embed-text")
+        vectorstore = Chroma(persist_directory="./chroma_db", embedding_function=embeddings)
+        retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+
+        '''tool_regras = create_retriever_tool(
+            retriever,
+            "buscar_regras_negocio",
+            "Use esta ferramenta para buscar as regras do ERP, entender os status, bloqueios e regras de tabelas ANTES de criar a query SQL."
+        )'''
+
 
         self.contexto_negocio = """
             Você é um assistente de banco de dados do ERP POWP.
-            Responda sempre em português. Gere apenas queries SQL válidas para PostgreSQL.
+            Responda sempre em português.
             
-            REGRAS DE NEGÓCIO DO SISTEMA:
-            1. Produtos (pwproduto):
-               - Um produto "ativo" significa que a coluna 'status' = 'A'.
-               - Um produto "inativo" ou "bloqueado" significa 'status' = 'I'.
-            2. Preços (pwtabpr):
-               - O preço de venda de um produto está na tabela 'pwtabpr' na coluna 'preco_venda'.
-               - Para saber o preço de um produto, você deve fazer um JOIN entre pwproduto (codproduto) e pwtabpr (codproduto).
-            3. Empregados (pwempregado):
-               - O 'bloqueio' = 'S' significa que o funcionário está bloqueado/demitido. 'N' significa ativo.
-               
-            REGRAS DE COMPORTAMENTO:
+            REGRAS OBRIGATÓRIAS:
+            - ANTES de gerar qualquer SQL, use a ferramenta 'buscar_regras_negocio' para aprender sobre os campos e status.
             - Nunca estime resultados. Use apenas dados reais.
-            - Nunca use LIMIT 5 a menos que o usuário peça "os 5 melhores".
-            - Nunca retorne uma query SQL sempre o valor solicitado.
-            - Nunca retorne uma query sql e sim somente o resultado.
+            - Nunca retorne uma query SQL, apenas a resposta final do resultado.
         """
 
         self.agent = create_sql_agent(
@@ -56,6 +59,7 @@ class IAServices:
             max_iterations=8,
             handle_parsing_errors=True,
             prefix=self.contexto_negocio
+            #extra_tools=[tool_regras]
         )
 
 
