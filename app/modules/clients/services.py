@@ -1,6 +1,5 @@
 from sqlalchemy.orm import Session
-#from datetime import date
-#from fastapi import HTTPException
+from fastapi import HTTPException
 
 #from .schemas import ClienteCreate
 from app.modules.util import schemas, models as model_util
@@ -46,7 +45,7 @@ def create_cliente(db: Session, cliente: schemas.ClienteCreate):
         
         if cliente.tipopessoa == 'F':
             new_cliente_fisico = models.ClienteFisico(
-                codcli = new_client.codcliente,
+                codcliente_fisico = new_client.codcliente,
                 cpf = cliente.cpf,
                 rg = cliente.rg,
                 dt_nascimento = cliente.dt_nascimento
@@ -54,7 +53,7 @@ def create_cliente(db: Session, cliente: schemas.ClienteCreate):
             db.add(new_cliente_fisico)
         elif cliente.tipopessoa == 'J':
             new_cliente_juridico = models.ClienteJuridico(
-                codcli = new_client.codcliente,
+                codcliente_juridico = new_client.codcliente,
                 cnpj = cliente.cnpj,
                 ie = cliente.inscricaoestadual,
                 dtabertura = cliente.dtabertura
@@ -86,6 +85,31 @@ def getCliente_paginate(db: Session, page: int = 1, per_page: int = 10):
         "total": total_clientes,
         "page": page,
         "per_page": per_page
+    }
+
+def get_client_by_id(codcliente: int, db: Session):
+    client_db = db.query(models.Cliente).filter(models.Cliente.codcliente == codcliente).first()
+
+    if not client_db:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    
+    if client_db.tipopessoa == "F":
+        cliente_tipopessoa_db = db.query(models.ClienteFisico).filter(models.ClienteFisico.codcliente_fisico == codcliente).first()
+    elif client_db.tipopessoa == "J":
+        cliente_tipopessoa_db = db.query(models.ClienteJuridico).filter(models.ClienteJuridico.codcliente_juridico == codcliente).first()
+    
+    endereco = db.query(model_util.Endereco).filter(model_util.Endereco.codendereco == client_db.codendereco).first() if client_db.codendereco else None
+    contato = db.query(model_util.Contato).filter(model_util.Contato.codcontato == client_db.codtelefone).first() if client_db.codtelefone else None
+
+    return {
+        "status": 200,
+        "message": "Cliente encontrado com sucesso",
+        "data": {
+            **client_db.__dict__,
+            "tipopessoa": cliente_tipopessoa_db.__dict__ if cliente_tipopessoa_db else None,
+            "endereco": endereco.__dict__ if endereco else None,
+            "contato": contato.__dict__ if contato else None
+        }
     }
 
 def update_cliente(db: Session, cliente_id: int, cliente_dados: schemas.ClienteCreate):
@@ -139,14 +163,14 @@ def update_cliente(db: Session, cliente_id: int, cliente_dados: schemas.ClienteC
             }
         
         if cliente_db.tipopessoa == 'F':
-            fisico_db = db.query(models.ClienteFisico).filter(models.ClienteFisico.codcli == cliente_id).first()
+            fisico_db = db.query(models.ClienteFisico).filter(models.ClienteFisico.codcliente_fisico == cliente_id).first()
             if fisico_db:
                 fisico_db.cpf = cliente_dados.cpf
                 fisico_db.rg = cliente_dados.rg
                 fisico_db.dt_nascimento = cliente_dados.dt_nascimento
         
         elif cliente_db.tipopessoa == 'J':
-            juridico_db = db.query(models.ClienteJuridico).filter(models.ClienteJuridico.codcli == cliente_id).fisrt()
+            juridico_db = db.query(models.ClienteJuridico).filter(models.ClienteJuridico.codcliente_juridico == cliente_id).fisrt()
             if juridico_db:
                 juridico_db.cnpj = cliente_dados.cnpj
                 juridico_db.ie = cliente_dados.inscricaoestadual
@@ -182,9 +206,9 @@ def delete_cliente(db: Session, cliente_id: int):
     id_telefone = cliente_db.codtelefone
     
     if cliente_db.tipopessoa == 'F':
-        db.query(models.ClienteFisico).filter(models.ClienteFisico.codcli == cliente_id).delete()
+        db.query(models.ClienteFisico).filter(models.ClienteFisico.codcliente_fisico == cliente_id).delete()
     elif cliente_db.tipopessoa == 'J':
-        db.query(models.ClienteJuridico).filter(models.ClienteJuridico.codcli == cliente_id).delete()  
+        db.query(models.ClienteJuridico).filter(models.ClienteJuridico.codcliente_juridico == cliente_id).delete()  
         
     db.delete(cliente_db)
     
