@@ -8,9 +8,9 @@ class Produto(Base):
     codproduto = Column(Integer, primary_key=True, index=True)
 
     produto = Column(String(255), nullable=False)
-    embalagem = Column(String(20))
-    ean = Column(String(10))
-    dtcadastro = Column(Date)
+    embalagem = Column(String(20), nullable=False)
+    ean = Column(String(10), nullable=False)
+    dtcadastro = Column(Date, nullable=False)
 
     codfornecedor = Column(Integer, ForeignKey("pwfornecedor"))
     codpreco = Column(Integer, ForeignKey("pwpreco"))

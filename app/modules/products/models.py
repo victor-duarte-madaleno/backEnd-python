@@ -9,14 +9,14 @@ class Produto(Base):
     codproduto = Column(Integer, primary_key=True, index=True)
 
     produto = Column(String(255), nullable=False)
-    sku = Column(String(20))
-    embalagem = Column(String(20))
-    unidade = Column(String(10))
-    ean = Column(String(20))
-    gtin = Column(String(10))
-    status = Column(String(1), default="A")
+    sku = Column(String(20), nullable=False)
+    embalagem = Column(String(20), nullable=False)
+    unidade = Column(String(10), nullable=False)
+    ean = Column(String(20), nullable=False)
+    gtin = Column(String(10), nullable=False)
+    status = Column(String(1), default="A", nullable=False)
     obs = Column(String(255))
-    dtcadastro = Column(DateTime, default=datetime.now())
+    dtcadastro = Column(DateTime, default=datetime.now(), nullable=False)
     dtalteracao = Column(DateTime, nullable=True)
 
     codfornecedor = Column(Integer, ForeignKey("pwfornecedor.codfornecedor"), nullable=False)
@@ -29,7 +29,7 @@ class ProdutoLog(Base):
 
     data = Column(DateTime, default=datetime.now())
     codproduto = Column(Integer, nullable=False)
-    tipo = Column(String(20))
+    tipo = Column(String(20), nullable=False)
     campo = Column(String(100), nullable=True)
     valor_ant = Column(String(255), nullable=True)
     valor_new = Column(String(255), nullable=True)
@@ -43,11 +43,11 @@ class Preco(Base):
     codpreco = Column(Integer, primary_key=True, index=True)
 
     #codproduto = Column(Integer, ForeignKey("pwproduto.codproduto"))
-    preco_custo = Column(Numeric(12,2))
-    preco_venda = Column(Numeric(12,2))
-    margem = Column(Numeric(12,2))
+    preco_custo = Column(Numeric(12,2), nullable=False)
+    preco_venda = Column(Numeric(12,2), nullable=False)
+    margem = Column(Numeric(12,2), nullable=False)
     
-    dtcadastro = Column(DateTime, default=datetime.now)
+    dtcadastro = Column(DateTime, default=datetime.now, nullable=False)
     dtalteracao = Column(DateTime, nullable=True)
     cod_func_alter = Column(Integer, nullable=True)
 
