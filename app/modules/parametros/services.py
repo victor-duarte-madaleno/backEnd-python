@@ -33,6 +33,9 @@ def getParametro_paginate(db: Session, page: int = 1, per_page: int = 10):
 
     parametros_db = db.query(models.Paramentros).offset(offset).limit(per_page).all()
 
+    if not parametros_db:
+        raise HTTPException(status_code=404, detail="Parâmetros não encontrado")
+
     return {
         "status": 201,
         "parametros": parametros_db,
