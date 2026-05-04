@@ -7,16 +7,16 @@ class Cobranca(Base):
 
     codcobranca = Column(Integer, primary_key=True, index=True)
     cobranca = Column(String(255), nullable=False)
-    status = Column(String(1))
-    dtcadastro = Column(DateTime, default=datetime.now())
+    status = Column(String(1), nullable=False)
+    dtcadastro = Column(DateTime, nullable=False,default=datetime.now())
 
 class Plano(Base):
     __tablename__ = 'pwplanopagamento'
 
     codplano = Column(Integer, primary_key=True, index=True)
     plano = Column(String(255), nullable=False)
-    dtcadastro = Column(DateTime, default=datetime.now())
-    status = Column(String(1))
+    dtcadastro = Column(DateTime, nullable=False, default=datetime.now())
+    status = Column(String(1), nullable=False)
     numdias = Column(Integer)
     prazo1 = Column(Integer)
     prazo2 = Column(Integer)

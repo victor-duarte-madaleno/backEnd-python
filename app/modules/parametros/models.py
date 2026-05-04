@@ -7,9 +7,9 @@ class Paramentros(Base):
     codparametro = Column(Integer, primary_key=True, index=True)
 
     nome_parametro = Column(String(255), nullable=False)
-    valor = Column(String(255))
-    status = Column(String(1), default="A")
-    data_criacao = Column(Date)
+    valor = Column(String(255), nullable=False)
+    status = Column(String(1), default="A", nullable=False)
+    data_criacao = Column(Date, nullable=False)
     data_alteracao = Column(Date, nullable=True)
 
 class ParametrosLog(Base):
