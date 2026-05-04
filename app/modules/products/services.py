@@ -62,6 +62,23 @@ def getProduct_paginate(db: Session, page: int = 1, per_page: int = 10):
         "per_page": per_page
     }
 
+def get_product_by_id(codproduto: int, db: Session):
+    product_db = db.query(models.Produto).filter(models.Produto.codproduto == codproduto).first()
+
+    if not product_db: 
+        raise HTTPException(status_code=404, detail="Produto não encontrado")
+
+    preco = db.query(models.Preco).filter(models.Preco.codpreco == product_db.codpreco).first() if product_db.codpreco else None
+    
+    return {
+        "status": 200,
+        "message": "Produto encontrado com sucesso",
+        "data": {
+            **product_db.__dict__,
+            "preco": preco.__dict__ if preco else None
+        }
+    }
+
 def update_product(db: Session, codproduto: int, dados: schemas.ProdutoUpdate):
     produto_db = db.query(models.Produto).filter(models.Produto.codproduto == codproduto).first()
 

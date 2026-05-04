@@ -48,6 +48,7 @@
 8. Instalar o LangChain para conexão com a IA
     ```bash
     pip install langchain langchain-community langchain-openai
+    pip install chromadb langchain-chroma sentence-transformers
     ```
 
 9. Instale o framework e o servidor

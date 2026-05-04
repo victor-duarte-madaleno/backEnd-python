@@ -1,33 +1,11 @@
-import os
-from fastapi import APIRouter, HTTPException
-from langchain_community.utilities import SQLDatabase
-from langchain_community.agent_toolkits import create_sql_agent
-from langchain_openai import ChatOpenAI
+from fastapi import APIRouter
+from . import services, schemas
 
-from .schemas import ChatRequest
+router = APIRouter(prefix="/consulta-ia", tags=["Consulta com Inteligência Artificial"])
 
-router = APIRouter(prefix="/chat", tags=["Assistente de IA"])
+@router.post("/perguntar", response_model=schemas.RespostaResponse, summary="Rota para perguntar sobre o sistema", description="Faça uma pergunta sobre qualquer coisa sobre o sistema que o assistente irá responder com base nos dados tudo isso com IA.")
+def perguntar(pergunta: schemas.PerguntaRequest):
 
-DATABASE_URL = os.getenv("DATABASE_URL")
-db_langchain = SQLDatabase.from_uri(DATABASE_URL)
+    resposta = services.ia_service.perguntar(pergunta.pergunta)
 
-llm = ChatOpenAI(model="gpr-3.5-turbo", temperature=0)
-
-agent_executor = create_sql_agent(
-    llm=llm,
-    toolkit=db_langchain,
-    verbose=True,
-    agent_type="openai-tools"
-)
-
-@router.post("/")
-def perguntar_ao_banco(requisicao: ChatRequest):
-    try:
-        resposta = agent_executor.invoke({"input": requisicao.pergunta})
-
-        return {
-            "resposta": resposta["output"]
-        }
-
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erro ao processar a pergunta. ERRO => {str(e)}")
+    return {"resposta": resposta}

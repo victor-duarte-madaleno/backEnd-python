@@ -1,0 +1,7 @@
+Entidade: Empregado (Tabela? PWEMPREGADO)
+
+- Status de Bloqueio: Para saber se um funcionário está ativo na empresa temos dois campos para validar, coluna BLOQUEIO, o valor "S" que vai indicar que o funcionário está bloqueado. E temas a coluna DATA_DEMISSAO que vai indicar a data que um funcionário foi demitido.
+
+- Vínculo com Pedidos: Todo pedido (tabela PWPEDIDOC) precisa ter um vendedor responsável (codvendedor). Apenas empregados com bloqueio = 'N' podem lançar novos pedidos.
+
+- Identificar setor do funcionário: Para saber qual o setor do funcionário valida o campo CODSETOR e que referencia a tabela PWSETOR.

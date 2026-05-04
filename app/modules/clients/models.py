@@ -24,7 +24,7 @@ class Cliente(Base):
 class ClienteFisico(Base):
     __tablename__ = "pwclientefisico"
 
-    codcli= Column(Integer, ForeignKey("pwcliente.codcliente"), primary_key=True)
+    codcliente_fisico = Column(Integer, ForeignKey("pwcliente.codcliente"), primary_key=True)
 
     cpf = Column(String(14))
     rg = Column(String(20))
@@ -33,7 +33,7 @@ class ClienteFisico(Base):
 class ClienteJuridico(Base):
     __tablename__ = "pwclientejuridico"
 
-    codcli= Column(Integer, ForeignKey("pwcliente.codcliente"), primary_key=True)
+    codcliente_juridico = Column(Integer, ForeignKey("pwcliente.codcliente"), primary_key=True)
 
     cnpj = Column(String(20))
     ie = Column(String(20)) #Inscrição Estadual
