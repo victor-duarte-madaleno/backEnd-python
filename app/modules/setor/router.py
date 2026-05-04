@@ -10,6 +10,10 @@ router = APIRouter(prefix="/setor", tags=["Rotas para os setores da empresa"])
 def listar_setor_paginate(page: int = 1, per_page: int = 10, db: Session = Depends(get_db)):
     return services.getSector_paginate(db=db, page=page, per_page=per_page)
 
+@router.get("/buscar/{codsetor}", summary="Rota para buscar um setor específico", description="Rota que traz as informações de um setor específico, buscando pelo código do setor")
+def buscar_setor(codsetor: int, db: Session = Depends(get_db)):
+    return services.get_sector_by_id(db, codsetor)
+
 @router.post("/cadastrar", status_code=status.HTTP_201_CREATED, summary="Rota para cadastrar um novo setor da empresa", description="tyeste")
 def cadastrar_setor(dados_setor: schemas.SetorCreate, db: Session = Depends(get_db)):
     return services.create_sector(db=db, dados=dados_setor)
