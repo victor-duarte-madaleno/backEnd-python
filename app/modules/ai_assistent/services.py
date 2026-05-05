@@ -16,14 +16,15 @@ class IAServices:
 
         self.db = SQLDatabase.from_uri(
             DATABASE_URL,
-            include_tables=[
+            schema="public"
+            '''include_tables=[
                 "pwproduto",
                 "pwplanopagamento",
                 "pwcobranca",
                 "pwempregado",
                 "pwtabpr",
                 "pwsetor"
-            ]
+            ]'''
         )
 
         self.llm = ChatOllama(
