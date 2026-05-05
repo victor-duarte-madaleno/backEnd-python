@@ -22,10 +22,10 @@ def cadastrar_product(produto: schemas.ProdutoCreate, db: Session = Depends(get_
 def atualizar_produto(codproduto: int, dados: schemas.ProdutoUpdate, db: Session = Depends(get_db)):
     return services.update_product(db=db, codproduto=codproduto, dados=dados)
 
-@router.put("atualizar/preco/{codproduto}", summary="Rota para atualizar o preço do produto", description="Está rota atualiza o preço do produto e grava todo o LOG de alteração do mesmo.")
+@router.put("/atualizar/preco/{codproduto}", summary="Rota para atualizar o preço do produto", description="Está rota atualiza o preço do produto e grava todo o LOG de alteração do mesmo.")
 def atualizar_preco(codproduto: int, dados: schemas.PrecoUpdate, db: Session = Depends(get_db)):
     return services.update_price(codproduto=codproduto, dados=dados, db=db)
 
 @router.delete("/excluir/{codproduto}", summary="Rota para excluir produto", description="Está rota faz com que chame uma função que exclui o item do sistema junto com a sua precificação. Esta rota será temporária!!!")
-def excluir_prod(dados_exclusao: schemas.ProdutoLogCreate, db: Session = Depends(get_db)):
-    return services.delete_product(db=db, dados=dados_exclusao)
+def excluir_prod(codproduto: int, db: Session = Depends(get_db)):
+    return services.delete_product(db=db, codproduto=codproduto)

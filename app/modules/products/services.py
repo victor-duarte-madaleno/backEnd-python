@@ -167,9 +167,9 @@ def update_price(codproduto: int, dados: schemas.PrecoUpdate, db: Session):
         raise HTTPException(status_code=500, detail=f"Erro ao atualizar o preço do produto {codproduto}. ERRO => {str(e)}")
 
 #Ajustar o LOG de exclusão
-def delete_product(db: Session, dados: schemas.ProdutoLogCreate):
+def delete_product(db: Session, codproduto: int): 
     try:
-        produto_db = db.query(models.Produto).filter(models.Produto.codproduto == dados.codproduto).first()
+        produto_db = db.query(models.Produto).filter(models.Produto.codproduto == codproduto).first()
 
         if not produto_db:
             return {
@@ -178,23 +178,15 @@ def delete_product(db: Session, dados: schemas.ProdutoLogCreate):
                 "success": False
             }
 
-        '''new_log = models.ProdutoLog(
-            data = datetime.now(),
-            codproduto = produto_db.codproduto,
-            tipo = "DELETE",
-            obs = dados.obs,
-            cod_func_alter = dados.cod_func_alter
-        )
-
-        db.add(new_log)
-        db.flush()'''
-
         id_preco = produto_db.codpreco
 
-        db.delete()
-        db.query(models.Preco).filter(models.Preco.codpreco == id_preco).delete()
-
+        db.delete(produto_db)  
         db.flush()
+
+        if id_preco:
+            db.query(models.Preco).filter(models.Preco.codpreco == id_preco).delete()
+            db.flush()
+
         db.commit()
 
         return {
