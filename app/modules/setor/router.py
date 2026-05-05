@@ -22,6 +22,6 @@ def cadastrar_setor(dados_setor: schemas.SetorCreate, db: Session = Depends(get_
 def inativar_setor(codsetor: int, db: Session = Depends(get_db)):
     return services.inativar_sector(db=db, codsetor=codsetor)
 
-@router.delete("delete/{codsetor}", summary="Rota para apagar o setor da empresa", description="Nessa rota é possível excluir um setor cadastrado na empresa, porém não é possível excluir um setor que tenha funcionário amarrado nele")
+@router.delete("/delete/{codsetor}", summary="Rota para apagar o setor da empresa", description="Nessa rota é possível excluir um setor cadastrado na empresa, porém não é possível excluir um setor que tenha funcionário amarrado nele")
 def delete_sec(codsetor: int, db: Session = Depends(get_db)):
     return services.delete_sector(db=db, codsetor=codsetor)

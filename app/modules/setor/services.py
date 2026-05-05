@@ -4,6 +4,15 @@ from datetime import datetime
 
 from . import schemas, models 
 
+def sector_to_dict(sector):
+    """Converte objeto Sector SQLAlchemy para dicionário"""
+    return {
+        "codsetor": sector.codsetor,
+        "setor": sector.setor,
+        "status": sector.status,
+        "dtcadastro": sector.dtcadastro.isoformat() if sector.dtcadastro else None
+    }
+
 def create_sector(db: Session, dados: schemas.SetorCreate):
     try:
         new_setor = models.Sector(
@@ -21,7 +30,7 @@ def create_sector(db: Session, dados: schemas.SetorCreate):
         return {
             "status": 201,
             "message": "Setor cadastrado com sucesso",
-            "data": new_setor
+            "data": sector_to_dict(new_setor)
         }
 
     except Exception as e:
@@ -38,7 +47,7 @@ def getSector_paginate(db: Session, page: int = 1, per_page: int = 10):
     return {
         "status": 200,
         "message": "Listagem de setores cadastrados",
-        "setor": setores_db, 
+        "setor": [sector_to_dict(s) for s in setores_db], 
         "total": total_setores,
         "page": page,
         "per_page": per_page
@@ -53,7 +62,7 @@ def get_sector_by_id(db: Session, codsetor: int):
     return {
         "status": 200,
         "message": "Setor encontrado com sucesso.",
-        "data": setor_db
+        "data": sector_to_dict(setor_db)
     }
 
 def inativar_sector(db: Session, codsetor: int):
@@ -75,7 +84,7 @@ def inativar_sector(db: Session, codsetor: int):
         return {
             "status": 200,
             "message": "Setor inativado com sucesso",
-            "data": setor_db
+            "data": sector_to_dict(setor_db)
         }
     except Exception as e:
         db.rollback()
