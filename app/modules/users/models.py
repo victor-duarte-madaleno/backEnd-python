@@ -12,6 +12,7 @@ class Usuario(Base):
     senha_hash = Column(String(255), nullable=False)
 
     data_criacao = Column(DateTime, nullable=False)
+    data_alteracao = Column(DateTime, nullable=False)
     ativo = Column(String(1), default="S")
     obs = Column(Text)
 
@@ -27,3 +28,15 @@ class Usuario(Base):
     token_version = Column(Integer, default=0)
 
     codempregado = Column(Integer, ForeignKey("pwempregado.codempregado"))
+
+class UsuarioLog(Base):
+    __tablename__ = "pwusuarioslog"
+
+    codlogusuario = Column(Integer, primary_key=True, index=True)
+    codusuario = Column(Integer, nullable=False)
+    operacao = Column(String(20), nullable=False)
+    campo = Column(String(255), nullable=False)
+    valor_old = Column(String(255), nullable=False)
+    valor_new = Column(String(255), nullable=False)
+    data = Column(DateTime, nullable=False)
+    obs = Column(Text)
